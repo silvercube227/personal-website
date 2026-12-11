@@ -4,21 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>bennett ye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&display=swap" rel="stylesheet">
     <style>
+        /* two colours and nothing else: cream and black. the muted and rule tones are that same
+           pair mixed, not a third hue, so the only colour on the page is the cat.
+
+           the theme follows the system setting, and it does so here in the stylesheet, so the
+           right one is on screen before any script runs. the toggle only ever overrides it, by
+           putting .light or .dark on the root (see the script at the bottom). */
         :root {
-            --bg: #0f172a;
+            color-scheme: dark;
+            --bg: #000000;
             --text: #f3ecd8;
-            --muted: #a8a191;
+            --muted: #a39e90;   /* cream, 67% over black */
             --accent: #f3ecd8;
-            --rule: rgba(243, 236, 216, 0.12);
+            --rule: #33312d;    /* cream, 21% over black */
+            --smoothing: antialiased; /* cream on black blooms without it */
+            --cat-filter: sepia(1) saturate(3) hue-rotate(-30deg) brightness(0.85) contrast(1.1);
+        }
+
+        /* the light theme is written out twice -- once for a system set to light, once for the
+           toggle -- because a media query and a class cannot share a rule. keep them identical. */
+        @media (prefers-color-scheme: light) {
+            :root:not(.dark) {
+                color-scheme: light;
+                --bg: #f3ecd8;
+                --text: #000000;
+                --muted: #5c5a52;   /* black, 62% over cream */
+                --accent: #000000;
+                --rule: #ccc6b5;    /* black, 16% over cream */
+                --smoothing: auto;  /* black on cream wants the heavier default rendering */
+                --cat-filter: sepia(1) saturate(3.2) hue-rotate(-32deg) brightness(0.72) contrast(1.12);
+            }
         }
 
         :root.light {
+            color-scheme: light;
             --bg: #f3ecd8;
-            --text: #1e3a8a;
-            --muted: #6b7a9f;
-            --accent: #1e3a8a;
-            --rule: rgba(30, 58, 138, 0.15);
+            --text: #000000;
+            --muted: #5c5a52;
+            --accent: #000000;
+            --rule: #ccc6b5;
+            --smoothing: auto;
+            --cat-filter: sepia(1) saturate(3.2) hue-rotate(-32deg) brightness(0.72) contrast(1.12);
         }
 
         * {
@@ -27,23 +57,45 @@
             box-sizing: border-box;
         }
 
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
         html, body {
             background: var(--bg);
             color: var(--text);
         }
 
+        /* fraunces, the serif from the task tracker, at its defaults (no SOFT, no WONK). it is a
+           wide face with a tall x-height, so 17px is plenty for body text. optical sizing is on,
+           so the headline picks up the display cut while small text stays sturdy. no italics anywhere: emphasis is weight (section names, row titles), and
+           everything secondary is the muted tone. */
         body {
-            font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-            font-size: 15px;
-            line-height: 1.7;
+            font-family: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+            font-size: 1.0625rem;
+            line-height: 1.6;
+            font-optical-sizing: auto;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: var(--smoothing);
             min-height: 100vh;
             transition: background 0.2s ease, color 0.2s ease;
         }
 
+        ::selection {
+            background: var(--text);
+            color: var(--bg);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--text);
+            outline-offset: 3px;
+        }
+
+        /* the bottom padding is the cat's floor: scrolled all the way down, the footer clears it. */
         .container {
-            max-width: 560px;
+            max-width: 39rem;
             margin: 0 auto;
-            padding: 4rem 1.5rem 6rem;
+            padding: 4rem 1.5rem 9rem;
         }
 
         header {
@@ -51,11 +103,12 @@
             justify-content: space-between;
             align-items: baseline;
             gap: 1rem;
-            margin-bottom: 3rem;
+            margin-bottom: 3.5rem;
         }
 
         .name {
-            font-weight: 600;
+            font-weight: 500;
+            font-size: 1.1em;
             color: var(--text);
         }
 
@@ -67,13 +120,12 @@
 
         nav {
             display: flex;
-            gap: 1.1rem;
+            gap: 1.25rem;
         }
 
         nav a {
             color: var(--muted);
             border-bottom: none;
-            font-size: 0.9rem;
             cursor: pointer;
         }
 
@@ -90,7 +142,6 @@
             border: none;
             color: var(--muted);
             font: inherit;
-            font-size: 0.85rem;
             cursor: pointer;
             padding: 0;
         }
@@ -113,7 +164,7 @@
             display: flex;
             gap: 1.75rem;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.75rem;
         }
 
         .photo-frame {
@@ -146,27 +197,32 @@
             align-items: center;
             justify-content: center;
             color: var(--muted);
-            font-size: 0.78rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            font-size: 0.9em;
         }
 
         .about-head h1 {
-            font-size: 1.35rem;
-            font-weight: 600;
+            font-size: 2.1em;
+            font-weight: 400;
+            letter-spacing: -0.012em;
             color: var(--text);
-            line-height: 1.3;
+            line-height: 1.1;
         }
 
         .about-head .tagline {
             color: var(--muted);
-            font-size: 0.92rem;
-            margin-top: 0.4rem;
+            line-height: 1.35;
+            margin-top: 0.5rem;
+        }
+
+        /* when a tagline has to break, break it into even lines rather than orphaning a word. */
+        .tagline {
+            text-wrap: balance;
         }
 
         .intro p {
             margin-bottom: 1rem;
             color: var(--text);
+            text-wrap: pretty;
         }
 
         .intro p:last-child {
@@ -179,7 +235,7 @@
         }
 
         section {
-            margin-top: 3rem;
+            margin-top: 3.25rem;
         }
 
         .view > section:first-child {
@@ -187,28 +243,32 @@
         }
 
         h2 {
-            font-size: 0.8rem;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--muted);
-            margin-bottom: 1.25rem;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.3;
+            margin-bottom: 0.5rem;
             display: flex;
             align-items: center;
             gap: 0.55rem;
         }
 
         h2 .icon {
-            width: 12px;
-            height: 12px;
-            stroke-width: 2;
+            width: 15px;
+            height: 15px;
+            stroke-width: 1.5;
+            color: var(--muted);
         }
 
+        /* the meta (a date, a stack) sits to the right while there is room for it beside a
+           readable column of text; on a phone a long one drops to its own line instead of
+           squeezing the description into a ribbon. */
         .row {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: baseline;
-            gap: 1.5rem;
+            gap: 0.1rem 1.5rem;
             padding: 0.6rem 0;
             border-bottom: 1px solid var(--rule);
         }
@@ -218,7 +278,7 @@
         }
 
         .row-main {
-            flex: 1;
+            flex: 1 1 14rem;
             min-width: 0;
         }
 
@@ -229,15 +289,16 @@
 
         .row-desc {
             color: var(--muted);
-            font-size: 0.92rem;
-            margin-top: 0.15rem;
+            font-size: 0.92em;
+            line-height: 1.4;
+            margin-top: 0.05rem;
+            text-wrap: pretty;
         }
 
         .row-meta {
             color: var(--muted);
-            font-size: 0.85rem;
+            font-size: 0.9em;
             white-space: nowrap;
-            font-variant-numeric: tabular-nums;
         }
 
         a {
@@ -251,35 +312,56 @@
             border-bottom-color: var(--accent);
         }
 
-        .row a {
+        /* a project that links somewhere is a whole row inside an anchor. the anchor draws the
+           hairline, so linked and unlinked rows are ruled the same way. */
+        section > a {
+            display: block;
             color: var(--text);
+            border-bottom: 1px solid var(--rule);
+        }
+
+        section > a:hover {
+            border-bottom-color: var(--rule);
+        }
+
+        section > a:last-child {
             border-bottom: none;
         }
 
         a .row-title {
             text-decoration: underline;
+            text-decoration-thickness: 1px;
+            text-decoration-color: var(--muted);
             text-underline-offset: 3px;
+            transition: text-decoration-color 0.15s ease;
+        }
+
+        a:hover .row-title {
+            text-decoration-color: var(--text);
         }
 
         .skills {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.45rem;
         }
 
         .skill-row {
             display: flex;
+            align-items: baseline;
             gap: 1.5rem;
-            font-size: 0.92rem;
+            font-size: 0.95em;
         }
 
         .skill-label {
             color: var(--muted);
             flex-shrink: 0;
-            width: 7.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+            width: 11rem;
+        }
+
+        /* the empty spacer icon in each label indented it past the rows above and below. */
+        .skill-label .icon:empty {
+            display: none;
         }
 
         .skill-value {
@@ -290,12 +372,15 @@
             margin-top: 4rem;
             padding-top: 1.5rem;
             border-top: 1px solid var(--rule);
-            display: flex;
-            gap: 1.25rem;
-            font-size: 0.9rem;
         }
 
-        footer a {
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.95em;
+        }
+
+        .footer-links a {
             color: var(--muted);
             border-bottom: none;
             display: inline-flex;
@@ -303,24 +388,44 @@
             gap: 0.4rem;
         }
 
-        footer a:hover {
+        .footer-links a:hover {
             color: var(--accent);
         }
 
+        .credits {
+            margin-top: 1.1rem;
+            font-size: 0.8em;
+            line-height: 1.45;
+            color: var(--muted);
+        }
+
+        .credits span {
+            display: block;
+        }
+
+        .credits a {
+            color: inherit;
+        }
+
+        .credits a:hover {
+            color: var(--text);
+            border-bottom-color: var(--text);
+        }
+
         .icon {
-            width: 13px;
-            height: 13px;
-            stroke-width: 1.75;
+            width: 15px;
+            height: 15px;
+            stroke-width: 1.5;
             display: inline-block;
             vertical-align: -2px;
             flex-shrink: 0;
         }
 
         .theme-toggle .icon {
-            width: 15px;
-            height: 15px;
-            vertical-align: -3px;
-            stroke-width: 1.75;
+            width: 16px;
+            height: 16px;
+            vertical-align: -2px;
+            stroke-width: 1.5;
         }
 
         .icon.brand {
@@ -328,9 +433,159 @@
             height: 14px;
         }
 
+        /* ---- the cat ----------------------------------------------------------------------
+           the cat, its ball and the fish roam the bottom edge of the window. transform rather
+           than `left`, so moving them never triggers layout, and pointer-events: none so the cat
+           can wander over a line of text without swallowing a click. everything starts hidden
+           and is revealed by the script, so nothing appears for a reader who has asked for
+           reduced motion. */
+        .pixel-pets {
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .pixel-cat,
+        .pixel-ball,
+        .pixel-fish {
+            position: fixed;
+            left: 0;
+            z-index: 5;
+            visibility: hidden;
+            image-rendering: pixelated;
+            background-repeat: no-repeat;
+        }
+
+        .pixel-cat {
+            bottom: 0.5rem;
+            width: 96px;
+            height: 96px;
+            background-image: url("cat/cat.png");
+            background-size: 768px 960px; /* the 256x320 sheet at 3x */
+            /* the sheet is painted as a grey tabby. the filter tints it a muted sandy brown, close
+               to the cream, while keeping the striping; it is a little darker in the light theme
+               so the cat does not melt into the page. raise saturate() for a more orange cat. */
+            filter: var(--cat-filter);
+        }
+
+        .pixel-ball {
+            /* the floor: the cat's feet sit a little above its own box, because the sprite has
+               padding inside its 32px cell. this lines the ball up with them. */
+            bottom: 1.05rem;
+            width: 26px;
+            height: 26px;
+            background-image: url("cat/yarn.png");
+            background-size: contain;
+            background-position: center;
+            /* a volleyball's wrapped panels read as wound strands once they are wool-coloured. */
+            filter: sepia(1) saturate(7) hue-rotate(-54deg) brightness(0.68) contrast(1.2);
+        }
+
+        /* the crate, and the fish you drag out of it: one 18px tile repeated three times at 2x,
+           a fish lying in each compartment. it stands on the same floor line as the ball, behind
+           the cat. it is the one piece that takes a pointer, so it turns pointer-events back on. */
+        .pixel-crate {
+            position: fixed;
+            right: 1.75rem;
+            bottom: 1.05rem;
+            z-index: 4;
+            visibility: hidden;
+            pointer-events: auto;
+            width: 108px; /* three 36px compartments */
+        }
+
+        .pixel-crate-fish {
+            position: relative;
+            z-index: 1;
+            display: flex;
+        }
+
+        .pixel-crate-tile {
+            width: 36px;
+            height: 32px;
+            cursor: grab;
+            touch-action: none;
+            image-rendering: pixelated;
+            background-repeat: no-repeat;
+            background-size: 32px 32px;
+            transition: transform 90ms ease-out;
+            /* the three sprites are not drawn on a common baseline; seating them on the box
+               bottom puts all three bellies at one depth. */
+            background-position: center bottom -4px;
+        }
+
+        .pixel-crate-tile[data-fish="2"] {
+            background-position: center bottom;
+        }
+
+        .pixel-crate-tile:hover {
+            transform: translateY(-3px); /* it lifts towards you, which is the whole instruction */
+        }
+
+        .pixel-crate-tile:active {
+            cursor: grabbing;
+        }
+
+        .pixel-crate-wood {
+            position: relative;
+            z-index: 2;
+            height: 36px;
+            margin-top: -9px;
+            image-rendering: pixelated;
+            background-image: url("cat/crate.png");
+            background-repeat: repeat-x;
+            background-size: 36px 36px;
+        }
+
+        /* while a fish is out there is no second one to be had, and the crate says so. */
+        .pixel-crate.is-out .pixel-crate-tile {
+            opacity: 0.25;
+            cursor: default;
+            transform: none;
+        }
+
+        /* hung below the crate, so the crate's own bottom edge is what stands on the floor. */
+        .pixel-crate-label {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 13px;
+            line-height: 15px;
+            color: var(--muted);
+        }
+
+        .pixel-crate.is-out .pixel-crate-label {
+            visibility: hidden;
+        }
+
+        .pixel-fish {
+            bottom: 1.05rem; /* the same line the ball rolls along */
+            z-index: 6;
+            width: 32px;
+            height: 32px;
+            background-size: 32px 32px;
+            background-position: center;
+            pointer-events: none;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        /* on a phone the cat and its ball still roam, but the crate would sit on top of the text
+           and a drag would fight the scroll, so feeding is for wider screens. */
+        @media (max-width: 699px) {
+            .pixel-crate {
+                display: none;
+            }
+        }
+
         @media (max-width: 600px) {
             .container {
-                padding: 3rem 1.25rem 4rem;
+                padding: 3rem 1.25rem 8.5rem;
+            }
+            header {
+                margin-bottom: 2.75rem;
             }
             .about-head {
                 flex-direction: column;
@@ -338,12 +593,21 @@
                 text-align: left;
                 gap: 1.25rem;
             }
+            .about-head h1 {
+                font-size: 1.9em;
+            }
             .skill-row {
                 flex-direction: column;
-                gap: 0.1rem;
+                gap: 0;
             }
             .skill-label {
                 width: auto;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
             }
         }
     </style>
@@ -354,8 +618,8 @@
             <span class="name">bennett ye</span>
             <div class="header-right">
                 <nav>
-                    <a data-view="about" class="active">about</a>
-                    <a data-view="projects">projects</a>
+                    <a href="#" data-view="about" class="active">about</a>
+                    <a href="#projects" data-view="projects">projects</a>
                 </nav>
                 <button class="theme-toggle" id="theme-toggle" aria-label="toggle theme"></button>
             </div>
@@ -364,21 +628,28 @@
         <!-- ============ ABOUT ============ -->
         <div class="view active" id="view-about">
             <div class="about-head">
-                <!-- drop a square photo named photo.jpg next to this file; the placeholder shows until then -->
+                <!-- photo.jpg is a 600px copy of the original (IMG_7746.jpg), which is far too
+                     heavy to serve; the placeholder shows if the file is missing -->
                 <div class="photo-frame">
                     <span class="photo-ph">photo</span>
-                    <img src="IMG_7746.jpg" alt="bennett ye" class="photo"
+                    <img src="photo.jpg" alt="bennett ye" class="photo" width="132" height="132"
+                         loading="lazy" decoding="async"
                          onerror="this.style.display='none'">
                 </div>
                 <div>
                     <h1>hi, i'm bennett</h1>
-                    <p class="tagline">biomedical engineering & computer science · johns hopkins</p>
+                    <p class="tagline">biomedical engineering & computer science&nbsp;· johns hopkins</p>
                 </div>
             </div>
 
             <div class="intro">
-                <p>i'm a junior at johns hopkins studying biomedical engineering and computer science. i'm passionate about applying machine learning and automation to large scale systems. i'm interested in technically challenging problems and working with people who are driven to build the future.</p>
-                <p>right now i'm working on automation for regulatory compliance, developing recursively improving personal agents, and building neural networks in C++. outside of building, I enjoy skiing, bouldering, chess, soccer, and cooking!</p>
+                <p>i'm a junior at johns hopkins studying biomedical engineering and computer science. i previously worked on ai engineering @ <b>visilant</b> and deep learning models @ <b>medtronic</b>.
+                    i'm interested in how human psychology can drive the development of world models, and in using those models to build machine learning systems
+                    that operate in domains like surgery, biotech, and manufacturing.
+                </p>
+                <p>right now i'm working on two things: training and evals for humans and intelligent systems in the wet lab, and self-supervised world models that predict the next event using schema theory.
+                    on the side i'm building neural networks in c++. outside of building, i enjoy skiing, bouldering, chess, soccer, and cooking!
+                </p>
             </div>
 
             <section>
@@ -387,37 +658,31 @@
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">startups</div>
-                        <div class="row-desc">regulatory agents in medtech software so compliance moves as fast as development</div>
+                        <div class="row-desc">augmented-reality-enabled training data and evals for humans and agents.</div>
                     </div>
                 </div>
                  <div class="row">
                     <div class="row-main">
-                        <div class="row-title">personal agents</div>
-                        <div class="row-desc">building an agent that grows with your goals</div>
+                        <div class="row-title">world models</div>
+                        <div class="row-desc">applying schema theory to JEPA & LeWorldModel for next-event prediction.</div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">surgical robotics</div>
-                        <div class="row-desc">autonomy, vision-language models, and remote operating rooms</div>
+                        <div class="row-desc">autonomy, vision-language models, and remote operating rooms.</div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">bouldering</div>
-                        <div class="row-desc">slowly getting my way to v5</div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="row-main">
-                        <div class="row-title">chess</div>
-                        <div class="row-desc">learning twelve lines of the sicilian defense</div>
+                        <div class="row-desc">slowly getting my way to v5.</div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">cooking</div>
-                        <div class="row-desc">recent discoveries: red wine reductions</div>
+                        <div class="row-desc">browsing new ways to cook chicken.</div>
                     </div>
                 </div>
             </section>
@@ -426,7 +691,7 @@
         <!-- ============ PROJECTS ============ -->
         <div class="view" id="view-projects">
             <div class="intro">
-                <p class="tagline">biomedical engineering & computer science · machine learning · computer vision</p>
+                <p class="tagline">biomedical engineering & computer science&nbsp;· machine learning&nbsp;· computer vision</p>
             </div>
 
             <section>
@@ -434,21 +699,21 @@
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">medtronic</div>
-                        <div class="row-desc">machine learning, cardiac ablation solutions</div>
+                        <div class="row-desc">machine learning, cardiac ablation solutions.</div>
                     </div>
                     <div class="row-meta">summer 2026</div>
                 </div>
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">visilant</div>
-                        <div class="row-desc">fine-tuned vision-language models for disease classification</div>
+                        <div class="row-desc">fine-tuned vision-language models for disease classification.</div>
                     </div>
-                    <div class="row-meta">2025</div>
+                    <div class="row-meta">summer 2025</div>
                 </div>
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">wilmer eye institute</div>
-                        <div class="row-desc">cloud infrastructure for computer vision diagnostics</div>
+                        <div class="row-desc">cloud infrastructure for computer vision diagnostics.</div>
                     </div>
                     <div class="row-meta">2024–25</div>
                 </div>
@@ -459,7 +724,7 @@
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">scrub</div>
-                        <div class="row-desc">automated surgical video labeling to reduce annotation time</div>
+                        <div class="row-desc">automated surgical video labeling to reduce annotation time.</div>
                     </div>
                     <div class="row-meta">computer vision · python</div>
                 </div>
@@ -467,7 +732,7 @@
                     <div class="row">
                         <div class="row-main">
                             <div class="row-title">stock ranker</div>
-                            <div class="row-desc">rank stocks based on projected performance relative to s&p 500</div>
+                            <div class="row-desc">rank stocks based on projected performance relative to s&p 500.</div>
                         </div>
                         <div class="row-meta">machine learning · SQL</div>
                     </div>
@@ -476,7 +741,7 @@
                     <div class="row">
                         <div class="row-main">
                             <div class="row-title">aeep surgical simulator</div>
-                            <div class="row-desc">real-time location and force feedback for novice surgeons</div>
+                            <div class="row-desc">real-time location and force feedback for novice surgeons.</div>
                         </div>
                         <div class="row-meta">raspberry pi · arduino</div>
                     </div>
@@ -485,7 +750,7 @@
                     <div class="row">
                         <div class="row-main">
                             <div class="row-title">custom neural network engine</div>
-                            <div class="row-desc">numpy-only nn to explore the math of deep learning</div>
+                            <div class="row-desc">numpy-only nn to explore the math of deep learning.</div>
                         </div>
                         <div class="row-meta">numpy · mathematics</div>
                     </div>
@@ -497,7 +762,7 @@
                 <div class="skills">
                     <div class="skill-row">
                         <span class="skill-label"><i class="icon"></i>machine learning</span>
-                        <span class="skill-value">pytorch, tensorflow, cnns, rnns, decision trees</span>
+                        <span class="skill-value">pytorch, tensorflow, transformers, cnns, decision trees</span>
                     </div>
                     <div class="skill-row">
                         <span class="skill-label"><i class="icon"></i>backend</span>
@@ -519,14 +784,14 @@
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">american urological association</div>
-                        <div class="row-desc">presenting author</div>
+                        <div class="row-desc">presenting author.</div>
                     </div>
                     <div class="row-meta">2026</div>
                 </div>
                 <div class="row">
                     <div class="row-main">
                         <div class="row-title">international meeting on simulation in healthcare</div>
-                        <div class="row-desc">presenting author</div>
+                        <div class="row-desc">presenting author.</div>
                     </div>
                     <div class="row-meta">2026</div>
                 </div>
@@ -534,10 +799,34 @@
         </div>
 
         <footer>
-            <a href="mailto:bennettye@gmail.com"><i data-lucide="mail" class="icon"></i>email</a>
-            <a href="https://github.com/silvercube227" target="_blank" rel="noopener" aria-label="github"><svg class="icon brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>github</a>
-            <a href="https://linkedin.com/in/bennett-ye-bb0469281" target="_blank" rel="noopener" aria-label="linkedin"><svg class="icon brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z"/></svg>linkedin</a>
+            <div class="footer-links">
+                <a href="mailto:bennettye@gmail.com"><i data-lucide="mail" class="icon"></i>email</a>
+                <a href="https://github.com/silvercube227" target="_blank" rel="noopener" aria-label="github"><svg class="icon brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>github</a>
+                <a href="https://linkedin.com/in/bennett-ye-bb0469281" target="_blank" rel="noopener" aria-label="linkedin"><svg class="icon brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.063 2.063 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0z"/></svg>linkedin</a>
+            </div>
+            <!-- art credits. the licence texts travel with the sprites in cat/ -->
+            <p class="credits">
+                <span>credits for cat, yarn and fish sprites from <a href="https://github.com/KINGS-MZ/PixelCat" target="_blank" rel="noopener">PixelCat</a> by Imad El Khaider (<a href="cat/PixelCat-LICENSE.txt">MIT</a>).</span>
+                <span>crate from <a href="https://kenney.nl/assets/pixel-platformer" target="_blank" rel="noopener">Pixel Platformer</a> by Kenney (<a href="cat/Kenney-LICENSE.txt">CC0</a>). the cat is very cute.</span>
+            </p>
         </footer>
+    </div>
+
+    <!-- the cat. aria-hidden with nothing focusable inside: the crate is a pointer toy, and a
+         screen reader being told there is a crate of fish in the corner helps nobody. -->
+    <div class="pixel-pets" aria-hidden="true">
+        <div class="pixel-ball" id="pixel-ball"></div>
+        <div class="pixel-fish" id="pixel-fish"></div>
+        <div class="pixel-cat" id="pixel-cat"></div>
+        <div class="pixel-crate" id="pixel-crate">
+            <div class="pixel-crate-fish">
+                <div class="pixel-crate-tile" data-fish="1" style="background-image: url('cat/fish1.png')"></div>
+                <div class="pixel-crate-tile" data-fish="2" style="background-image: url('cat/fish2.png')"></div>
+                <div class="pixel-crate-tile" data-fish="3" style="background-image: url('cat/fish3.png')"></div>
+            </div>
+            <div class="pixel-crate-wood"></div>
+            <span class="pixel-crate-label">drag a fish</span>
+        </div>
     </div>
 
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
@@ -545,24 +834,47 @@
         (function () {
             const root = document.documentElement;
             const toggle = document.getElementById('theme-toggle');
-            const stored = localStorage.getItem('theme');
-            const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-            const initial = stored || (prefersLight ? 'light' : 'dark');
 
-            function apply(theme) {
-                root.classList.toggle('light', theme === 'light');
-                const next = theme === 'light' ? 'moon' : 'sun';
+            // the theme defaults to the system setting, and the stylesheet already does that on
+            // its own. the toggle is an override: it is remembered only while it disagrees with
+            // the system, and dropped as soon as the two match, so the page goes back to
+            // following the system instead of staying pinned to an old click.
+            const systemLight = window.matchMedia('(prefers-color-scheme: light)');
+            const system = () => (systemLight.matches ? 'light' : 'dark');
+
+            // private modes can refuse storage; the toggle then just lasts for the visit.
+            const saved = {
+                get() { try { return localStorage.getItem('theme'); } catch (e) { return null; } },
+                set(theme) { try { localStorage.setItem('theme', theme); } catch (e) {} },
+                clear() { try { localStorage.removeItem('theme'); } catch (e) {} },
+            };
+
+            let override = saved.get();
+
+            function apply() {
+                if (override !== 'light' && override !== 'dark') override = null;
+                if (override === system()) override = null;
+                if (override) saved.set(override);
+                else saved.clear();
+
+                root.classList.toggle('light', override === 'light');
+                root.classList.toggle('dark', override === 'dark');
+
+                const showing = override || system();
+                const next = showing === 'light' ? 'moon' : 'sun';
                 toggle.innerHTML = '<i data-lucide="' + next + '" class="icon"></i>';
                 if (window.lucide) lucide.createIcons();
             }
 
-            apply(initial);
+            apply();
 
             toggle.addEventListener('click', () => {
-                const next = root.classList.contains('light') ? 'dark' : 'light';
-                localStorage.setItem('theme', next);
-                apply(next);
+                override = (override || system()) === 'light' ? 'dark' : 'light';
+                apply();
             });
+
+            // the system flipping (sunset, say) carries the page with it.
+            systemLight.addEventListener('change', apply);
 
             // tab switching (about / projects) — no page reload, works on github pages
             const links = document.querySelectorAll('nav a[data-view]');
@@ -583,7 +895,465 @@
             const start = location.hash.replace('#', '');
             show(start === 'projects' ? 'projects' : 'about');
 
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
+        })();
+    </script>
+    <script>
+        // A cat that gets on with its own life along the bottom of the page: wanders, sits, washes
+        // itself, naps, and every so often goes over to knock a ball of yarn about. The ball is not
+        // scenery -- it takes the hit, arcs, bounces, rolls to a stop, and the cat goes after
+        // wherever it ended up.
+        //
+        // The one thing you can do to it is feed it. Drag a fish out of the crate in the corner and
+        // the cat abandons whatever it was doing and follows your cursor; hold the fish low and it
+        // eats out of your hand, hold it a little higher and it jumps for it. Let go and the fish
+        // falls, and the cat goes to wherever it landed.
+        //
+        // Sprites -- the cat sheet, the ball and the three fish -- are from PixelCat
+        // (https://github.com/KINGS-MZ/PixelCat), MIT, (c) 2026 Imad El Khaider; the crate is a
+        // tile from Kenney's Pixel Platformer (CC0). Both licences are kept beside the art in cat/.
+        // Only the art is borrowed: every behaviour below is this file's, ported from the
+        // personal_task_tracker dashboard.
+        //
+        // The animation runs on requestAnimationFrame writing straight to the DOM.
+        (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const cat = document.getElementById('pixel-cat');
+            const ball = document.getElementById('pixel-ball');
+            const fishEl = document.getElementById('pixel-fish');
+            const crate = document.getElementById('pixel-crate');
+            if (!cat || !ball || !fishEl || !crate) return;
+
+            const CELL = 32; // the sheet is 8 columns x 10 rows of 32x32 cells
+            const SCALE = 3;
+
+            // row / frame count / frames per second, taken from the sprite sheet's own layout.
+            const ANIMS = {
+                idle1: { row: 0, frames: 4, fps: 2 },
+                idle2: { row: 1, frames: 4, fps: 2 },
+                clean1: { row: 2, frames: 4, fps: 3 },
+                clean2: { row: 3, frames: 4, fps: 3 },
+                walk: { row: 4, frames: 8, fps: 8 },
+                run: { row: 5, frames: 8, fps: 9 },
+                sleep: { row: 6, frames: 4, fps: 1.5 },
+                paw: { row: 7, frames: 6, fps: 6 },
+                jump: { row: 8, frames: 7, fps: 10 },
+                dash: { row: 5, frames: 8, fps: 11 },
+            };
+
+            // What it does when it has nothing else on, and for how long.
+            const RESTS = [
+                { anim: 'idle1', seconds: [3, 7] },
+                { anim: 'idle2', seconds: [3, 7] },
+                { anim: 'clean1', seconds: [3, 6] },
+                { anim: 'clean2', seconds: [3, 6] },
+                { anim: 'sleep', seconds: [10, 24] },
+            ];
+
+            const WALK_SPEED = 26; // px per second
+            const RUN_SPEED = 70;
+            // Going after food, which is the one thing worth hurrying for -- but a cat trots to a
+            // fish, it does not bolt. At the run row's own 9fps the legs would skate at this speed,
+            // so `dash` cycles them a little faster over the same frames.
+            const FEED_SPEED = 110;
+
+            // Ball physics, in pixels and seconds.
+            const GRAVITY = 1400;
+            const BOUNCE = 0.52; // energy kept on hitting the floor
+            const WALL_BOUNCE = 0.5;
+            const ROLL_DRAG = 0.35; // fraction of horizontal speed kept per second while rolling
+            const REST_SPEED = 6; // below this it has stopped
+            const BALL_SIZE = 26;
+            const KICK_X = [130, 300];
+            const KICK_UP = [180, 340];
+            const CONTACT_FRAME = 2; // the frame of the paw animation where the paw is actually down
+            const REACH = 46; // how far the ball can drift before the cat stops pawing at thin air
+            // How far a wander goes. Cats potter; picking anywhere on the page made it route-march.
+            const WANDER = [70, 380];
+            // How many times it will chase the yarn down before losing interest. Without a budget,
+            // kicking and chasing feed each other and it never does anything else again.
+            const CHASES = [1, 4];
+
+            // Feeding.
+            const FISH = 32; // the 16px sprite at 2x -- a treat, noticeably smaller than the 3x cat
+            const FISH_BOUNCE = 0.18; // a fish lands with a flop, not a bounce
+            const FISH_FLING = 420; // the fastest a thrown fish leaves your hand
+            const CLOSE = 16; // how close the cat's middle gets before it stops walking
+            const EAT_REACH = 34; // horizontal slack on a mouthful
+            const EAT_RISE = 30; // vertical slack on a mouthful, measured from the mouth
+            const MOUTH = 44; // where the cat's mouth sits above the floor, standing
+            // Enough for a ~96px hop under GRAVITY, whose 0.74s flight is about the length of the
+            // 7-frame jump animation, so the sprite lands as the cat does.
+            const JUMP_SPEED = 520;
+            const JUMP_PEAK = (JUMP_SPEED * JUMP_SPEED) / (2 * GRAVITY);
+            // A beat between hops, so dangling a fish does not turn the cat into a pogo stick.
+            const JUMP_PAUSE = [250, 700];
+
+            const between = ([lo, hi]) => lo + Math.random() * (hi - lo);
+            const width = () => Math.max(0, window.innerWidth - CELL * SCALE);
+
+            let x = Math.random() * width();
+            let catY = 0; // height above the floor; only ever non-zero mid-jump
+            let catVY = 0;
+            let facingLeft = false;
+            let anim = 'idle1';
+            let animStartedAt = performance.now();
+            let holdUntil = animStartedAt + between([2, 5]) * 1000;
+            let target = null;
+            let pawAfterArriving = false;
+
+            // The ball: x along the floor, y above it, plus a spin so a rolling ball looks like it
+            // is rolling rather than sliding.
+            let ballX = Math.random() * width();
+            let ballY = 0;
+            let ballVX = 0;
+            let ballVY = 0;
+            let ballSpin = 0;
+            let lastPawFrame = -1;
+            let chasesLeft = 0;
+
+            // The fish, when there is one: { x, y, vx, vy, held, facingLeft }. `y` is height above
+            // the same floor the ball rolls on, so the cat's mouth and the fish can be compared
+            // directly. There is only ever one.
+            let fish = null;
+            let dragVX = 0; // smoothed pointer speed, so a flung fish keeps going
+            let lastMove = { x: 0, at: 0 };
+            let savourOnLanding = false;
+            let jumpReadyAt = 0;
+
+            // Place it before the first frame; after that the physics owns the transform.
+            ball.style.transform = `translate(${Math.round(ballX)}px, 0px)`;
+            cat.style.visibility = 'visible';
+            ball.style.visibility = 'visible';
+            crate.style.visibility = 'visible';
+
+            const rest = (now) => {
+                const choice = RESTS[Math.floor(Math.random() * RESTS.length)];
+                anim = choice.anim;
+                animStartedAt = now;
+                holdUntil = now + between(choice.seconds) * 1000;
+                target = null;
+                pawAfterArriving = false;
+            };
+
+            const decide = (now) => {
+                const roll = Math.random();
+                if (roll < 0.3) {
+                    // Go and have a look at the ball, then bat it about for a while.
+                    target = ballX;
+                    pawAfterArriving = true;
+                    chasesLeft = Math.floor(between(CHASES));
+                    anim = 'walk';
+                } else if (roll < 0.75) {
+                    // Somewhere nearby, either side, rather than anywhere at all.
+                    const stride = between(WANDER) * (Math.random() < 0.5 ? -1 : 1);
+                    target = Math.max(0, Math.min(width(), x + stride));
+                    pawAfterArriving = false;
+                    // A short dash now and then; a cat that only ever ambles looks like it is on rails.
+                    anim = Math.random() < 0.25 ? 'run' : 'walk';
+                } else {
+                    rest(now);
+                    return;
+                }
+                animStartedAt = now;
+                holdUntil = Number.POSITIVE_INFINITY; // walking ends on arrival, not on a clock
+            };
+
+            // -- The fish -----------------------------------------------------------------------
+            // Dragging is pointer events on the window rather than HTML drag-and-drop: the fish has
+            // to track the cursor every frame, and a drag image would defeat the point of a sprite.
+
+            // Everything on the floor shares one bottom offset in the stylesheet, so this reads it
+            // back out of the fish rather than repeating 1.05rem here in pixels.
+            const floorOffset = parseFloat(getComputedStyle(fishEl).bottom) || 0;
+
+            // Cursor -> the fish's own coordinates, holding the sprite centred on the pointer.
+            const fromPointer = (e) => ({
+                x: e.clientX - FISH / 2,
+                y: window.innerHeight - floorOffset - FISH / 2 - e.clientY,
+            });
+
+            const drawFish = () => {
+                if (!fish) return;
+                fishEl.style.transform = `translate(${Math.round(fish.x)}px, ${-Math.round(fish.y)}px) scaleX(${fish.facingLeft ? -1 : 1})`;
+            };
+
+            const clearFish = () => {
+                fish = null;
+                fishEl.style.visibility = 'hidden';
+                fishEl.style.pointerEvents = 'none';
+                crate.classList.remove('is-out');
+            };
+
+            // Eaten. A wash afterwards, which is what a cat does and gives the moment a beat.
+            const savour = (now) => {
+                anim = 'clean1';
+                animStartedAt = now;
+                holdUntil = now + between([2.5, 4.5]) * 1000;
+                target = null;
+                pawAfterArriving = false;
+            };
+
+            const eat = (now) => {
+                clearFish();
+                // Caught mid-jump: let the arc finish before it sits down to wash.
+                if (catY > 0 || catVY > 0) savourOnLanding = true;
+                else savour(now);
+            };
+
+            const onPointerMove = (e) => {
+                if (!fish || !fish.held) return;
+                const dt = (e.timeStamp - lastMove.at) / 1000;
+                // Sub-frame gaps make the divide explode, and a still cursor should decay to nothing.
+                if (dt >= 0.008) {
+                    dragVX = dragVX * 0.6 + ((e.clientX - lastMove.x) / dt) * 0.4;
+                    lastMove = { x: e.clientX, at: e.timeStamp };
+                }
+                const at = fromPointer(e);
+                fish.x = at.x;
+                fish.y = at.y;
+                drawFish();
+            };
+
+            const onPointerUp = () => {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerUp);
+                if (!fish) return;
+                fish.held = false;
+                // It leaves your hand at the speed your hand was going, so a fish can be thrown.
+                fish.vx = Math.max(-FISH_FLING, Math.min(FISH_FLING, dragVX));
+                if (Math.abs(fish.vx) > 40) fish.facingLeft = fish.vx < 0;
+                fishEl.style.pointerEvents = 'auto'; // once it is down you can pick it up again
+            };
+
+            const beginDrag = (e) => {
+                if (!fish) return;
+                fish.held = true;
+                fish.vx = 0;
+                fish.vy = 0;
+                const at = fromPointer(e);
+                fish.x = at.x;
+                fish.y = at.y;
+                // While it is in your hand it must not swallow the pointerup, or the hover underneath.
+                fishEl.style.pointerEvents = 'none';
+                dragVX = 0;
+                lastMove = { x: e.clientX, at: e.timeStamp };
+                drawFish();
+                window.addEventListener('pointermove', onPointerMove);
+                window.addEventListener('pointerup', onPointerUp);
+                window.addEventListener('pointercancel', onPointerUp);
+            };
+
+            crate.addEventListener('pointerdown', (e) => {
+                if (fish) return; // one fish at a time; the crate dims until that one is dealt with
+                const tile = e.target && e.target.closest ? e.target.closest('[data-fish]') : null;
+                if (!tile) return;
+                e.preventDefault(); // otherwise the browser starts its own drag of the background image
+                fish = { x: 0, y: 0, vx: 0, vy: 0, held: false, facingLeft: false };
+                fishEl.style.backgroundImage = `url("cat/fish${tile.dataset.fish}.png")`;
+                fishEl.style.visibility = 'visible';
+                crate.classList.add('is-out');
+                // Whatever it was in the middle of, it is now interested in this and nothing else.
+                target = null;
+                pawAfterArriving = false;
+                chasesLeft = 0;
+                beginDrag(e);
+            });
+
+            fishEl.addEventListener('pointerdown', (e) => {
+                if (!fish || fish.held) return;
+                e.preventDefault();
+                beginDrag(e);
+            });
+
+            // Going after the fish. This bypasses the target/holdUntil machinery on purpose: the
+            // fish moves every frame, so a destination decided once is stale by the next one.
+            const chase = (now, dt) => {
+                if (!fish) return;
+                const toFish = fish.x + FISH / 2 - (x + (CELL * SCALE) / 2);
+                const mouth = catY + MOUTH;
+                const middle = fish.y + FISH / 2;
+
+                if (Math.abs(toFish) <= EAT_REACH && Math.abs(middle - mouth) <= EAT_RISE) {
+                    eat(now);
+                    return;
+                }
+                if (catY > 0 || catVY !== 0) return; // mid-jump: it can still snap at it, but not steer
+
+                if (Math.abs(toFish) > CLOSE) {
+                    facingLeft = toFish < 0;
+                    const stride = Math.min(FEED_SPEED * dt, Math.abs(toFish));
+                    x = Math.max(0, Math.min(width(), x + Math.sign(toFish) * stride));
+                    if (anim !== 'dash') {
+                        anim = 'dash';
+                        animStartedAt = now;
+                    }
+                    return;
+                }
+                // Underneath it and out of reach: jump if the fish is within a hop, else sit and look up.
+                if (now >= jumpReadyAt && middle > mouth + EAT_RISE && middle <= MOUTH + JUMP_PEAK + EAT_RISE) {
+                    catVY = JUMP_SPEED;
+                    anim = 'jump';
+                    animStartedAt = now;
+                    return;
+                }
+                if (anim !== 'idle1') {
+                    anim = 'idle1';
+                    animStartedAt = now;
+                }
+            };
+
+            let previous = performance.now();
+
+            const step = (now) => {
+                const dt = Math.min((now - previous) / 1000, 0.1); // a backgrounded tab must not teleport it
+                previous = now;
+
+                // A dropped fish falls, flops, and slides to a stop.
+                if (fish && !fish.held) {
+                    fish.vy -= GRAVITY * dt;
+                    fish.x += fish.vx * dt;
+                    fish.y += fish.vy * dt;
+                    if (fish.y <= 0) {
+                        fish.y = 0;
+                        fish.vy = -fish.vy * FISH_BOUNCE;
+                        if (Math.abs(fish.vy) < 50) fish.vy = 0;
+                        fish.vx *= Math.pow(0.05, dt); // a fish does not roll
+                        if (Math.abs(fish.vx) < REST_SPEED) fish.vx = 0;
+                    }
+                    const edge = window.innerWidth - FISH;
+                    if (fish.x < 0) {
+                        fish.x = 0;
+                        fish.vx = -fish.vx * WALL_BOUNCE;
+                    } else if (fish.x > edge) {
+                        fish.x = edge;
+                        fish.vx = -fish.vx * WALL_BOUNCE;
+                    }
+                    drawFish();
+                }
+
+                const airborne = catY > 0 || catVY !== 0;
+
+                if (fish) {
+                    chase(now, dt);
+                } else if (airborne) {
+                    // Mid-jump with nothing to jump for: finish the arc rather than walk in the air.
+                } else if (target !== null) {
+                    const delta = target - x;
+                    const speed = anim === 'run' ? RUN_SPEED : WALK_SPEED;
+                    if (Math.abs(delta) <= speed * dt) {
+                        x = target;
+                        target = null;
+                        if (pawAfterArriving) {
+                            anim = 'paw';
+                            animStartedAt = now;
+                            holdUntil = now + between([3, 6]) * 1000;
+                            pawAfterArriving = false;
+                        } else {
+                            rest(now);
+                        }
+                    } else {
+                        facingLeft = delta < 0;
+                        x += Math.sign(delta) * speed * dt;
+                    }
+                } else if (now >= holdUntil) {
+                    decide(now);
+                }
+
+                if (catY > 0 || catVY !== 0) {
+                    catVY -= GRAVITY * dt;
+                    catY += catVY * dt;
+                    if (catY <= 0) {
+                        catY = 0;
+                        catVY = 0;
+                        jumpReadyAt = now + between(JUMP_PAUSE);
+                        if (savourOnLanding) {
+                            savourOnLanding = false;
+                            savour(now);
+                        } else if (!fish) {
+                            rest(now);
+                        }
+                    }
+                }
+
+                const spec = ANIMS[anim];
+                const frame = Math.floor(((now - animStartedAt) / 1000) * spec.fps) % spec.frames;
+
+                // The paw comes down: send the ball off in whichever direction the cat is facing.
+                // Keyed to the frame rather than a timer so the hit lands when the paw visibly lands.
+                if (anim === 'paw' && frame === CONTACT_FRAME && lastPawFrame !== CONTACT_FRAME) {
+                    const away = facingLeft ? -1 : 1;
+                    ballVX = away * between(KICK_X);
+                    ballVY = between(KICK_UP);
+                }
+                lastPawFrame = anim === 'paw' ? frame : -1;
+
+                if (ballVX !== 0 || ballVY !== 0 || ballY > 0) {
+                    ballVY -= GRAVITY * dt;
+                    ballX += ballVX * dt;
+                    ballY += ballVY * dt;
+
+                    if (ballY <= 0) {
+                        ballY = 0;
+                        ballVY = -ballVY * BOUNCE;
+                        if (Math.abs(ballVY) < 60) ballVY = 0; // stop it jittering on the floor forever
+                    }
+                    const limit = window.innerWidth - BALL_SIZE;
+                    if (ballX < 0) {
+                        ballX = 0;
+                        ballVX = -ballVX * WALL_BOUNCE;
+                    } else if (ballX > limit) {
+                        ballX = limit;
+                        ballVX = -ballVX * WALL_BOUNCE;
+                    }
+
+                    // Drag only bites while it is touching the floor; in the air it keeps its speed.
+                    if (ballY === 0) ballVX *= Math.pow(ROLL_DRAG, dt);
+                    if (Math.abs(ballVX) < REST_SPEED) ballVX = 0;
+
+                    // Circumference of a 26px ball is ~82px, so a full turn per 82px travelled.
+                    ballSpin += (ballVX * dt * 360) / (Math.PI * BALL_SIZE);
+                    ball.style.transform = `translate(${Math.round(ballX)}px, ${-Math.round(ballY)}px) rotate(${Math.round(ballSpin)}deg)`;
+                }
+
+                // Once it has rolled out of reach, either go after it or lose interest. Chasing
+                // every time is a closed loop -- it kicks, chases, kicks again -- and the cat never
+                // does anything else.
+                if (anim === 'paw' && Math.abs(ballX - x) > REACH) {
+                    if (chasesLeft > 0) {
+                        chasesLeft -= 1;
+                        target = ballX;
+                        pawAfterArriving = true;
+                        // It saunters over the first time and dashes after it thereafter, which is
+                        // both what a cat does and what stops a 300px punt becoming twelve seconds
+                        // of walking.
+                        anim = 'run';
+                        animStartedAt = now;
+                        holdUntil = Number.POSITIVE_INFINITY;
+                    } else {
+                        rest(now);
+                    }
+                }
+
+                cat.style.backgroundPosition = `${-frame * CELL * SCALE}px ${-spec.row * CELL * SCALE}px`;
+                cat.style.transform = `translate(${Math.round(x)}px, ${-Math.round(catY)}px) scaleX(${facingLeft ? -1 : 1})`;
+
+                requestAnimationFrame(step);
+            };
+
+            requestAnimationFrame(step);
+
+            window.addEventListener('resize', () => {
+                x = Math.min(x, width());
+                ballX = Math.max(0, Math.min(ballX, window.innerWidth - BALL_SIZE));
+                ball.style.transform = `translate(${Math.round(ballX)}px, ${-Math.round(ballY)}px) rotate(${Math.round(ballSpin)}deg)`;
+                if (fish && !fish.held) {
+                    fish.x = Math.min(fish.x, window.innerWidth - FISH);
+                    drawFish();
+                }
+            });
         })();
     </script>
 </body>
